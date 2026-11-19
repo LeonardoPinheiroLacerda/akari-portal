@@ -22,6 +22,8 @@ curadoria e ordenação. É a porta de entrada da curadoria — daqui se abre o 
   botão "Vincular anime" dessa aba.
 - A seta da última coluna mostra as **subpastas** daquela pasta (filtro `parentId`), com um chip
   "Pasta pai" para voltar.
+- A lixeira da última coluna abre a confirmação de **Remover do catálogo** (a mesma da página do
+  item, `RemoveFromCatalogDialog`); ao confirmar, a lista recarrega sem a pasta.
 
 ## Busca e filtros
 

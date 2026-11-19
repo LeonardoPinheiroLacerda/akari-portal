@@ -73,6 +73,7 @@ export * from './cacheItemPageOkResponse';
 export * from './cacheQueueRequest';
 export * from './cacheQueueRequestBodyBody';
 export * from './cacheStatus';
+export * from './catalogItemRemovedResponse';
 export * from './chapter';
 export * from './conflictResponse';
 export * from './createFranchiseRequest';

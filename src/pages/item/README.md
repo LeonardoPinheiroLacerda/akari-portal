@@ -22,6 +22,11 @@ sessão de reprodução em [`src/features/playback`](../../features/playback/REA
 - **Status de revisão** — badge com o status ("Aguardando revisão", "Parcial", "Revisado",
   "Processando") e o botão "Marcar como revisado" enquanto o título não está revisado. Fica no
   cabeçalho para estar disponível em todas as abas.
+- **Remover do catálogo** — botão no cabeçalho (fundo do painel, para ficar legível sobre o
+  backdrop). A confirmação (`RemoveFromCatalogDialog`) segue o formato do desvincular: o que é
+  removido, o que continua (arquivos no provedor, rastreio de torrent) e o nome da pasta digitado.
+  Chama `DELETE /v1/metadata/folders/{folderId}`; ao terminar, volta para o Catálogo e só depois
+  invalida catálogo, animes, torrents e cache, para não refazer as consultas do item removido.
 - **Abas e travas** — a rota sem aba redireciona para AniList. TMDB e Overrides exigem o vínculo
   AniList (e Overrides também o TMDB); TMDB Episódio Pair exige AniList, TMDB e que o vínculo TMDB
   seja de série — filmes não têm episódios. Uma aba travada mostra o motivo e um botão para a aba
@@ -34,9 +39,13 @@ sessão de reprodução em [`src/features/playback`](../../features/playback/REA
   sanitizada com DOMPurify), com o `anilistId` e o `malId` como links para a página do anime na
   AniList e no MyAnimeList (como o id da aba TMDB leva ao site do TMDB) e as ações Sincronizar (busca de novo na AniList), Trocar anime e
   Desvincular.
-- **Desvincular** — confirmação que lista o que se perde (dados da AniList, vínculo e overrides do
-  TMDB, relações, status de revisão e a franquia em que a obra está) e o que fica (pasta, arquivos, pareamento
-  dos episódios e cache). O pareamento fica porque é ligado ao arquivo de vídeo, não ao anime.
+- **Desvincular** — botão `danger`, como o Remover do catálogo. A confirmação lista o que se perde
+  (dados da AniList, vínculo e overrides do TMDB, relações, status de revisão, a franquia, o anime
+  nas listas dos perfis, o histórico de downloads de torrent e os downloads em andamento) e o que
+  fica (pasta, arquivos, pareamento dos episódios, histórico de visualização, cache e rastreio de
+  torrent), e pede o nome da pasta digitado. Os episódios do rastreio voltam a mostrar Baixar, por
+  isso a confirmação também invalida os torrents. O pareamento fica porque é ligado ao arquivo de
+  vídeo, não ao anime.
   **Confirmado** (`tmdb_file_pairing.file_id` referencia `video_file`, em
   `V8__create-tmdb-file-pairing-table.sql` no backend).
 - **Franquia** — a franquia em que a obra está (a raiz, com pôster e título, ou "Início da

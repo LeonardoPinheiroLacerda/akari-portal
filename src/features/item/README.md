@@ -4,11 +4,12 @@ Lógica do item do catálogo (a pasta com seu anime) compartilhada entre as abas
 [`src/pages/item`](../../pages/item) (e, os textos, também pela tela Franquias): o estado consolidado
 do item, os textos dos enums e a ordenação dos arquivos.
 
-| Arquivo                    | Papel                                                                            |
-| -------------------------- | -------------------------------------------------------------------------------- |
-| [`useItem.ts`](useItem.ts) | Estado consolidado do item: pasta → anime → vínculo TMDB.                        |
-| [`labels.ts`](labels.ts)   | Textos dos enums (revisão, franquia, relações, estações) e listas de idiomas.    |
-| [`files.ts`](files.ts)     | `byName`: ordena arquivos de vídeo pelo nome, com trechos numéricos como número. |
+| Arquivo                                                      | Papel                                                                                                                                        |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`useItem.ts`](useItem.ts)                                   | Estado consolidado do item: pasta → anime → vínculo TMDB.                                                                                    |
+| [`labels.ts`](labels.ts)                                     | Textos dos enums (revisão, franquia, relações, estações) e listas de idiomas.                                                                |
+| [`files.ts`](files.ts)                                       | `byName`: ordena arquivos de vídeo pelo nome, com trechos numéricos como número.                                                             |
+| [`RemoveFromCatalogDialog.tsx`](RemoveFromCatalogDialog.tsx) | Confirmação de "Remover do catálogo" (o que sai, o que fica e o nome da pasta digitado), usada pela página do item e pela lista do Catálogo. |
 
 ## Estado do item (`useItem`)
 

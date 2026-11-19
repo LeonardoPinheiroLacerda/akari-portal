@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify'
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useSearchAnilistMedia } from '@/api/generated/endpoints/anilist-search/anilist-search'
@@ -25,8 +25,15 @@ const LOSES = [
   'Vínculo com o TMDB e todos os overrides',
   'Ligações com outras obras da franquia',
   'Status de revisão e a franquia em que a obra está',
+  'O anime nas listas dos perfis',
+  'Histórico de downloads de torrent e downloads em andamento (os episódios voltam a mostrar Baixar)',
 ]
-const KEEPS = ['A pasta e os arquivos de vídeo', 'Pareamento dos arquivos com episódios do TMDB', 'Arquivos já baixados no cache']
+const KEEPS = [
+  'A pasta e os arquivos de vídeo',
+  'Pareamento dos arquivos com episódios do TMDB e histórico de visualização',
+  'Arquivos já baixados no cache',
+  'O rastreio de torrent',
+]
 
 /** Sanitiza o HTML da AniList e junta quebras de linha repetidas. */
 function cleanSynopsis(html?: string | null) {
@@ -38,8 +45,9 @@ function cleanSynopsis(html?: string | null) {
 
 const timeNow = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
 
+// Desvincular apaga as releases do anime, então os episódios do rastreio voltam a mostrar "Baixar".
 async function invalidateAfterBindingChange(anilistId?: number) {
-  await Promise.all([invalidate.catalog(), invalidate.anime(anilistId), invalidate.anime()])
+  await Promise.all([invalidate.catalog(), invalidate.anime(anilistId), invalidate.anime(), invalidate.torrents()])
 }
 
 export function AnilistTab({ item, folderId }: { item: ItemState; folderId: number }) {
@@ -168,7 +176,7 @@ function MetadataCard({
         <Button size="sm" icon="swap_horiz" onClick={onSearch}>
           Trocar anime
         </Button>
-        <Button size="sm" variant="secondary" className="text-danger" onClick={onUnbind}>
+        <Button size="sm" variant="danger" icon="link_off" onClick={onUnbind}>
           Desvincular
         </Button>
       </div>
@@ -305,6 +313,7 @@ function UnbindConfirm({
   onDone: () => void
 }) {
   const [text, setText] = useState('')
+  const inputId = useId()
   const [pending, setPending] = useState(false)
   const word = folderName || 'desvincular'
   const ok = text.trim().toLowerCase() === word.toLowerCase()
@@ -356,12 +365,17 @@ function UnbindConfirm({
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2.5 border-t border-line bg-code px-5 py-3">
-        <label className="flex min-w-[240px] flex-1 flex-col gap-1">
-          <span className="text-sm text-muted">
-            Para confirmar, digite <b className="font-mono text-text">{word}</b>
-          </span>
-          <Input mono value={text} onChange={(e) => setText(e.target.value)} className="max-w-[360px]" autoFocus />
+        <label htmlFor={inputId} className="basis-full text-sm text-muted">
+          Para confirmar, digite <b className="font-mono text-text">{word}</b>
         </label>
+        <Input
+          id={inputId}
+          mono
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          className="min-w-[240px] flex-1"
+          autoFocus
+        />
         <Button onClick={onCancel}>Cancelar</Button>
         <Button variant="danger-solid" disabled={!ok} loading={pending} onClick={confirm}>
           Desvincular

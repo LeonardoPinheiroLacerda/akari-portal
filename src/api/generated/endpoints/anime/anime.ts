@@ -44,6 +44,7 @@ import type {
   AnimeOkResponse,
   BadGatewayResponse,
   BadRequestResponse,
+  CatalogItemRemovedResponse,
   InternalServerErrorResponse,
   NotFoundResponse,
   ServiceUnavailableResponse
@@ -180,6 +181,9 @@ export const getDeleteAnimeUrl = (anilistId: number,) => {
 }
 
 /**
+ * Também tira do qBittorrent os downloads do anime em andamento: os registros das releases
+ * saem com o anime, e os episódios voltam a poder ser baixados. O rastreio de torrent
+ * continua.
  * @summary Remove a metadata; a pasta volta a ficar livre
  */
 export const deleteAnime = async (anilistId: number, options?: Parameters<typeof http>[1]): Promise<AnimeDeletedResponse> => {
@@ -199,7 +203,7 @@ export const deleteAnime = async (anilistId: number, options?: Parameters<typeof
 
 export const getDeleteAnimeMutationKey = () => ['deleteAnime'] as const;
 
-export const getDeleteAnimeMutationOptions = <TError = NotFoundResponse | InternalServerErrorResponse,
+export const getDeleteAnimeMutationOptions = <TError = NotFoundResponse | InternalServerErrorResponse | BadGatewayResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAnime>>, TError,DeleteAnimeMutationVariables, TContext>, request?: SecondParameter<typeof http>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteAnime>>, TError,DeleteAnimeMutationVariables, TContext> => {
 
@@ -228,13 +232,13 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type DeleteAnimeMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAnime>>>
 
-    export type DeleteAnimeMutationError = NotFoundResponse | InternalServerErrorResponse
+    export type DeleteAnimeMutationError = NotFoundResponse | InternalServerErrorResponse | BadGatewayResponse
     export type DeleteAnimeMutationVariables = {anilistId: number}
 
     /**
  * @summary Remove a metadata; a pasta volta a ficar livre
  */
-export const useDeleteAnime = <TError = NotFoundResponse | InternalServerErrorResponse,
+export const useDeleteAnime = <TError = NotFoundResponse | InternalServerErrorResponse | BadGatewayResponse,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAnime>>, TError,DeleteAnimeMutationVariables, TContext>, request?: SecondParameter<typeof http>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteAnime>>,
@@ -479,6 +483,88 @@ export const useMarkAnimeAsReviewed = <TError = NotFoundResponse | InternalServe
         TContext
       > => {
       return useMutation(getMarkAnimeAsReviewedMutationOptions(options), queryClient);
+    }
+    export const getRemoveFromCatalogUrl = (folderId: number,) => {
+
+
+
+
+  return `/v1/metadata/folders/${folderId}`
+}
+
+/**
+ * Esquece a pasta e as subpastas: apaga os arquivos de vídeo cadastrados, o pareamento TMDB,
+ * o histórico de visualização, as tarefas de ingestão e o anime vinculado (metadata,
+ * relações, listas dos perfis e o histórico de downloads de torrent, que volta a permitir
+ * baixar os episódios). Também apaga as cópias do cache de vídeo, encerra as reproduções
+ * abertas e tira do qBittorrent os downloads do anime em andamento.
+ *
+ * Os arquivos no storage provider não são tocados: uma ingestão que passe pela pasta depois
+ * a cadastra de novo, sem vínculo. O rastreio de torrent continua — o próximo episódio
+ * cadastra a pasta e o vínculo de novo. Notificações antigas sobre o item continuam.
+ * @summary Remove o item do catálogo, sem mexer nos arquivos
+ */
+export const removeFromCatalog = async (folderId: number, options?: Parameters<typeof http>[1]): Promise<CatalogItemRemovedResponse> => {
+
+  return http<CatalogItemRemovedResponse>(getRemoveFromCatalogUrl(folderId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRemoveFromCatalogMutationKey = () => ['removeFromCatalog'] as const;
+
+export const getRemoveFromCatalogMutationOptions = <TError = NotFoundResponse | InternalServerErrorResponse | BadGatewayResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeFromCatalog>>, TError,RemoveFromCatalogMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+): UseMutationOptions<Awaited<ReturnType<typeof removeFromCatalog>>, TError,RemoveFromCatalogMutationVariables, TContext> => {
+
+const mutationKey = getRemoveFromCatalogMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof removeFromCatalog>>, RemoveFromCatalogMutationVariables> = (props) => {
+          const {folderId} = props ?? {};
+
+          return  removeFromCatalog(folderId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RemoveFromCatalogMutationResult = NonNullable<Awaited<ReturnType<typeof removeFromCatalog>>>
+
+    export type RemoveFromCatalogMutationError = NotFoundResponse | InternalServerErrorResponse | BadGatewayResponse
+    export type RemoveFromCatalogMutationVariables = {folderId: number}
+
+    /**
+ * @summary Remove o item do catálogo, sem mexer nos arquivos
+ */
+export const useRemoveFromCatalog = <TError = NotFoundResponse | InternalServerErrorResponse | BadGatewayResponse,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeFromCatalog>>, TError,RemoveFromCatalogMutationVariables, TContext>, request?: SecondParameter<typeof http>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof removeFromCatalog>>,
+        TError,
+        RemoveFromCatalogMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRemoveFromCatalogMutationOptions(options), queryClient);
     }
     export const getGetAnimeByFolderUrl = (folderId: number,) => {
 

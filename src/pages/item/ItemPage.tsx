@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { useMarkAnimeAsReviewed } from '@/api/generated/endpoints/anime/anime'
@@ -13,6 +14,7 @@ import { ErrorState, Loading } from '@/components/ui/states'
 import { Thumb } from '@/components/ui/thumb'
 import { Tooltip } from '@/components/ui/tooltip'
 import { reviewInfo } from '@/features/item/labels'
+import { RemoveFromCatalogDialog } from '@/features/item/RemoveFromCatalogDialog'
 import { useItem } from '@/features/item/useItem'
 import { cn } from '@/lib/utils'
 import { AnilistTab } from './AnilistTab'
@@ -175,6 +177,7 @@ export function ItemPage() {
               )}
             </div>
           </div>
+          {folder.data && <RemoveFromCatalog folderId={folderId} folderName={folder.data.name} folderPath={folder.data.path} />}
         </div>
       </div>
 
@@ -231,6 +234,36 @@ export function ItemPage() {
           {tab === 'pareamento' && <PairingTab item={item} folderId={folderId} />}
           {tab === 'reproducao' && <PlaybackTab item={item} folderId={folderId} />}
         </>
+      )}
+    </>
+  )
+}
+
+/** Botão "Remover do catálogo" do cabeçalho; ao terminar, volta para o Catálogo. */
+function RemoveFromCatalog({ folderId, folderName, folderPath }: { folderId: number; folderName: string; folderPath: string }) {
+  const navigate = useNavigate()
+  const [open, setOpen] = useState(false)
+
+  return (
+    <>
+      {/* Fundo do painel para continuar legível sobre o backdrop do cabeçalho. */}
+      <Button
+        size="sm"
+        variant="danger"
+        icon="delete"
+        className="bg-panel hover:bg-[color-mix(in_oklch,var(--danger)_12%,var(--panel))]"
+        onClick={() => setOpen(true)}
+      >
+        Remover do catálogo
+      </Button>
+      {open && (
+        <RemoveFromCatalogDialog
+          folderId={folderId}
+          folderName={folderName}
+          folderPath={folderPath}
+          onClose={() => setOpen(false)}
+          onRemoved={() => navigate('/catalogo')}
+        />
       )}
     </>
   )

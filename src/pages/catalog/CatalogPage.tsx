@@ -14,6 +14,7 @@ import { ErrorState, Loading } from '@/components/ui/states'
 import { Thumb } from '@/components/ui/thumb'
 import { Tooltip } from '@/components/ui/tooltip'
 import { MEDIA_TYPE_LABEL, REVIEW } from '@/features/item/labels'
+import { RemoveFromCatalogDialog } from '@/features/item/RemoveFromCatalogDialog'
 import { providerName } from '@/features/providers/types'
 import { useProviders } from '@/features/providers/useProviders'
 import { formatDate } from '@/lib/format'
@@ -81,7 +82,7 @@ const reviewOptions = [
   ...(Object.keys(REVIEW) as AnimeReviewStatus[]).map((k) => ({ value: k, label: REVIEW[k].label })),
 ]
 
-const COLS = 'grid-cols-[48px_minmax(200px,1.4fr)_80px_minmax(200px,1.5fr)_100px_120px_96px_40px]'
+const COLS = 'grid-cols-[48px_minmax(200px,1.4fr)_80px_minmax(200px,1.5fr)_100px_120px_96px_68px]'
 
 export function CatalogPage() {
   usePageMeta('Catálogo')
@@ -168,6 +169,7 @@ export function CatalogPage() {
 
   // Sem anime vinculado, a aba AniList do item oferece "Vincular anime".
   const openRow = (f: MediaFolderResponse) => navigate(`/catalogo/${f.id}/anilist`)
+  const [removing, setRemoving] = useState<MediaFolderResponse | null>(null)
 
   return (
     <>
@@ -356,22 +358,33 @@ export function CatalogPage() {
                 <span>{b && <Chip tone={b.hasTmdb ? 'ok' : 'warn'}>{b.hasTmdb ? 'Vinculado' : 'Sem TMDB'}</Chip>}</span>
                 <Chip tone={f.hasFiles ? 'ok' : 'neutral'}>{f.hasFiles ? 'Com arquivos' : 'Sem arquivos'}</Chip>
                 <span className="text-sm text-muted">{formatDate(f.createdAt)}</span>
-                <span>
-                  {
-                    <Tooltip content="Ver subpastas">
-                      <button
-                        type="button"
-                        aria-label="Ver subpastas"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          update({ parentId: String(f.id) })
-                        }}
-                        className="flex h-[30px] w-[30px] items-center justify-center rounded-rxs text-muted hover:bg-raised"
-                      >
-                        <Icon name="subdirectory_arrow_right" size={19} />
-                      </button>
-                    </Tooltip>
-                  }
+                <span className="flex items-center gap-1">
+                  <Tooltip content="Ver subpastas">
+                    <button
+                      type="button"
+                      aria-label="Ver subpastas"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        update({ parentId: String(f.id) })
+                      }}
+                      className="flex h-[30px] w-[30px] items-center justify-center rounded-rxs text-muted hover:bg-raised"
+                    >
+                      <Icon name="subdirectory_arrow_right" size={19} />
+                    </button>
+                  </Tooltip>
+                  <Tooltip content="Remover do catálogo">
+                    <button
+                      type="button"
+                      aria-label="Remover do catálogo"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setRemoving(f)
+                      }}
+                      className="flex h-[30px] w-[30px] items-center justify-center rounded-rxs text-muted hover:bg-raised hover:text-danger"
+                    >
+                      <Icon name="delete" size={19} />
+                    </button>
+                  </Tooltip>
                 </span>
               </div>
             )
@@ -386,6 +399,14 @@ export function CatalogPage() {
           )}
         </div>
       </div>
+      {removing && (
+        <RemoveFromCatalogDialog
+          folderId={removing.id}
+          folderName={removing.name}
+          folderPath={removing.path}
+          onClose={() => setRemoving(null)}
+        />
+      )}
     </>
   )
 }
