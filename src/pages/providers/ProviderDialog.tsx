@@ -120,10 +120,14 @@ function ProviderDialogBody({ state, onClose }: { state: NonNullable<ProviderDia
               {result.healthy
                 ? def.type === 'MEGA'
                   ? 'A conta MEGA respondeu. Você já pode usar este provedor na Ingestão.'
-                  : 'O diretório foi encontrado no servidor. Você já pode usar este provedor na Ingestão.'
+                  : def.type === 'SMB'
+                    ? 'O servidor SMB respondeu. Você já pode usar este provedor na Ingestão.'
+                    : 'O diretório foi encontrado no servidor. Você já pode usar este provedor na Ingestão.'
                 : def.type === 'MEGA'
                   ? 'O MEGA não aceitou as credenciais ou está fora do ar. Revise o e-mail e a senha.'
-                  : 'O caminho informado não é um diretório acessível no servidor. Revise o caminho.'}
+                  : def.type === 'SMB'
+                    ? 'O servidor SMB não aceitou as credenciais ou está fora do ar. Revise o servidor, o usuário e a senha.'
+                    : 'O caminho informado não é um diretório acessível no servidor. Revise o caminho.'}
             </span>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3.5">

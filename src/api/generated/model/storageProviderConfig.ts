@@ -22,7 +22,9 @@
 /**
  * Configuração do provider — mapa livre de string→string. O conjunto de chaves
  * obrigatórias depende de `type`. Para `MEGA`: `email` (obrigatório), `password`
- * (obrigatório, será obscurecido antes de persistir). Para `LOCAL`: `rootPath`
+ * (obrigatório, será obscurecido antes de persistir). Para `SMB`: `host` (obrigatório),
+ * `username` (obrigatório), `password` (obrigatório, será obscurecido antes de
+ * persistir). Para `LOCAL`: `rootPath`
  * (obrigatório, diretório raiz absoluto dos arquivos no disco do servidor).
  */
 export interface StorageProviderConfig {[key: string]: string}

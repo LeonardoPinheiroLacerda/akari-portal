@@ -3,7 +3,7 @@
 Portal web do administrador do **Akari**, serviço de streaming centrado em animes. É por aqui que
 o admin:
 
-- cadastra os provedores de arquivos (MEGA, disco local);
+- cadastra os provedores de arquivos (MEGA, SMB, disco local);
 - ingere diretórios no catálogo;
 - faz a curadoria dos títulos: vínculo com a AniList e o TMDB, overrides de título, sinopse e
   imagens, pareamento dos arquivos com os episódios do TMDB e status de revisão;

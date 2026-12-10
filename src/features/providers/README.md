@@ -1,6 +1,6 @@
 # src/features/providers
 
-Lógica compartilhada sobre os provedores de arquivos (MEGA, disco local), usada pela tela de
+Lógica compartilhada sobre os provedores de arquivos (MEGA, SMB, disco local), usada pela tela de
 Provedores e por várias outras telas que mostram de onde um arquivo vem (Catálogo, Cache,
 Ingestão, Reprodução, Home).
 
@@ -19,10 +19,12 @@ um arquivo sem nova requisição.
 ## Catálogo de tipos (`types.ts`)
 
 `PROVIDER_TYPES` descreve cada tipo aceito pelo backend: rótulo, ícone, categoria (nuvem ou local),
-textos do card e os campos do formulário de cadastro — `email` e `password` para MEGA, `rootPath`
-(caminho absoluto) para LOCAL. O formulário da tela de Provedores é montado a partir dessa lista.
+textos do card e os campos do formulário de cadastro — `email` e `password` para MEGA, `host`, `username` e
+`password` para SMB, `rootPath` (caminho absoluto) para LOCAL. SMB fica na categoria "Local e
+rede" mas usa o cache, como todo tipo remoto; `host` é só o hostname ou IP, sem `smb://` nem
+compartilhamento. O formulário da tela de Provedores é montado a partir dessa lista.
 
-O contrato só traz o enum `StorageProviderType` (`MEGA`, `LOCAL`) e descreve em texto os campos de
+O contrato só traz o enum `StorageProviderType` (`MEGA`, `SMB`, `LOCAL`) e descreve em texto os campos de
 `config` de cada tipo; não há operação que liste os tipos e seus campos. **Confirmado**
 (contrato, schema `StorageProviderType`). Por isso o catálogo é escrito no portal, e um tipo
 novo no backend exige uma entrada nova aqui — até lá, `providerTypeDef` devolve uma definição

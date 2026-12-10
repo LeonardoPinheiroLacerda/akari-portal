@@ -21,13 +21,14 @@
 
 /**
  * Tipo do provider. Cada valor implica um schema de `config` distinto (ex.: `MEGA`
- * exige `email`+`password`; `LOCAL` exige `rootPath`). Novos providers vão surgir aqui
- * à medida que forem suportados.
+ * exige `email`+`password`; `SMB` exige `host`+`username`+`password`; `LOCAL` exige
+ * `rootPath`). Novos providers vão surgir aqui à medida que forem suportados.
  */
 export type StorageProviderType = typeof StorageProviderType[keyof typeof StorageProviderType];
 
 
 export const StorageProviderType = {
   MEGA: 'MEGA',
+  SMB: 'SMB',
   LOCAL: 'LOCAL',
 } as const;

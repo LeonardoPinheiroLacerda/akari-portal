@@ -32,7 +32,7 @@ se referem a esse app futuro.
 
 ## Principais fluxos de negócio
 
-1. **Cadastrar um provedor** (MEGA ou disco local) e testar a conexão — tela Provedores.
+1. **Cadastrar um provedor** (MEGA, SMB ou disco local) e testar a conexão — tela Provedores.
 2. **Ingerir um diretório** do provedor no catálogo, escolhendo o tipo do conteúdo — tela Ingestão.
    O backend cria as pastas e arquivos e tenta vincular tudo; o resultado chega por notificação.
 3. **Curar os títulos** — Catálogo (filtrando por pendências de curadoria) → item do catálogo:
@@ -57,7 +57,7 @@ se referem a esse app futuro.
 - **Administrador** — único usuário do portal; faz todos os fluxos acima. Não há papéis nem login:
   **Aceito** (confirmado pelo mantenedor) — não há plano de autenticação por ora.
 - **Backend `akari`** — dono das regras e dos dados; o portal só lê e pede ações pela API.
-- **Serviços externos, via backend** — AniList e TMDB (metadata), MEGA via rclone (arquivos
+- **Serviços externos, via backend** — AniList e TMDB (metadata), MEGA e SMB via rclone (arquivos
   remotos). O portal nunca fala com eles diretamente, só carrega imagens do CDN do TMDB e da AniList
   pelas URLs que a API devolve.
 

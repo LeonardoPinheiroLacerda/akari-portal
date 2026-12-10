@@ -1,7 +1,7 @@
 # src/pages/cache
 
 Tela **Cache** (`/cache`): acompanha a fila de downloads do cache de vídeo e os arquivos já
-baixados. Arquivos de provedor remoto (MEGA) precisam estar no cache para tocar; os de provedor
+baixados. Arquivos de provedor remoto (MEGA, SMB) precisam estar no cache para tocar; os de provedor
 local são lidos direto do disco e nunca passam por aqui.
 
 | Arquivo                          | Papel                                                                                          |
